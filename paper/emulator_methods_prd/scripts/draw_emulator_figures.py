@@ -236,7 +236,7 @@ def draw_fig3_ic_and_posterior_val() -> dict[str, str]:
     fq = t7
     rows = [
         ("T7 IC std $s_{\\mathrm{IC}}(\\ell_{\\mathrm{hist}})$", fq["std_logL_joint_history"]["q50"], fq["std_logL_joint_history"]["q90"], fq["std_logL_joint_history"]["max_abs"], AMBER, "Prior box (128 fam.)"),
-        # q90(|delta ell|) = 0.308246 is documented in BTemu/docs/ic_audit_completion.md L29 (T7_JSON only retains signed quantiles)
+        # q90(|delta ell|) = 0.308246 is documented in 21cm-reionization-emulator/docs/ic_audit_completion.md L29 (T7_JSON only retains signed quantiles)
         ("T7 $|\\delta\\ell|$ mean-hist vs IC-avg", None, 0.308246, fq["delta_logL_mean_history_vs_IC_marginal"]["max_abs"], AMBER, None),
         ("100k prior val $|\\Delta \\ell_{\\mathrm{hist}}|$", jval["mae"], jval["q90_abs"], None, SLATE, None),
         ("A3 joint8d post. ($N=28$)", a3["by_group"]["joint8d"]["lnL_reion"]["mae"], a3["by_group"]["joint8d"]["lnL_reion"]["q90_abs"], a3["by_group"]["joint8d"]["lnL_reion"]["max_abs"], NAVY, "Posterior strata"),
@@ -282,7 +282,7 @@ def draw_fig3_ic_and_posterior_val() -> dict[str, str]:
     ]
     ax_a.legend(handles=leg_a, loc="upper left", fontsize=7.2, handletextpad=0.30, labelspacing=0.20, borderaxespad=0.30)
 
-    # Panel (b): 8 four-IC posterior points comparing IC spread, mean-history, and 100k BTemu
+    # Panel (b): 8 four-IC posterior points comparing IC spread, mean-history, and 100k emulator
     ax_b = fig.add_subplot(gs[0, 1])
     pts4 = a3["multi_ic_comparisons"]
     y4 = np.arange(len(pts4))[::-1]

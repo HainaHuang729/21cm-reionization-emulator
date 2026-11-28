@@ -1,4 +1,4 @@
-"""Generate Fig. 6 (PSX-emu 300-pt independent audit), Fig. 7 (t_STAR Plan A RBF patch & 4-way PL diagnostics), and Fig. 8 (ARD-GP lightcone patches & 3-way 8D Stretch+GMM chains)."""
+"""Generate Fig. 6 (PSX-emu 300-pt independent audit), Fig. 7 (t_STAR Plan A RBF patch & 4-way PL diagnostics), Fig. 8 (ARD-GP lightcone patches & HERA-272 3-way 8D chains), and Fig. 9 (10D multi-fidelity HERA-272 audit & joint (k_p, m_s) constraints)."""
 from __future__ import annotations
 
 import json
@@ -12,6 +12,8 @@ import numpy as np
 
 from style_prd import (
     AMBER,
+    BAND_68,
+    BAND_95,
     DOUBLE_COL_MM,
     GRID_FAINT,
     INK,
@@ -23,6 +25,7 @@ from style_prd import (
     apply_prd_style,
     export_prd_figure,
     format_box_axes,
+    hpd_levels_2d,
     panel_header,
 )
 
@@ -35,6 +38,11 @@ ARCHIVE_DIR = BASE / "output/ps_models_and_chains_20261126"
 KP10_GMM_JSON = ARCHIVE_DIR / "reports/converged_kp10_gmm_report.json"
 BT3_GMM_JSON = ARCHIVE_DIR / "reports/bt_kp3_ms2p0_report.json"
 ABLATION_JSON = ARCHIVE_DIR / "reports/tstar_ablation_report.json"
+HERA272_JSON = ARCHIVE_DIR / "reports/hera272_threeway_report.json"
+MF10D_BENCH_JSON = ARCHIVE_DIR / "reports/mf10d_model_benchmark_v2.json"
+MF10D_AUDIT_JSON = ARCHIVE_DIR / "reports/mf10d_posterior_audit.json"
+PL_10D_CHAIN = ARCHIVE_DIR / "chains/mf10d_hera272_pl_160k_chain.npz"
+BT3_10D_CHAIN = ARCHIVE_DIR / "chains/mf10d_hera272_bt3_160k_chain.npz"
 
 
 def draw_fig6_psx_independent_audit() -> dict[str, str]:
@@ -265,34 +273,34 @@ def draw_fig7_tstar_local_correction() -> dict[str, str]:
 
 
 def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
-    """Fig. 8 (168 mm): Four ARD-GP local patches and three-way 8D Stretch+GMM posterior accuracy."""
-    kp10 = json.loads(KP10_GMM_JSON.read_text())
+    """Fig. 8 (168 mm): Legacy 96-bin & HERA-272 ARD-GP patches + strictly converged HERA-272 3-way 8D chains."""
     bt3_rep = json.loads(BT3_GMM_JSON.read_text())
     ablation = json.loads(ABLATION_JSON.read_text())
+    h272 = json.loads(HERA272_JSON.read_text())
 
-    # Panel (a) metrics from archived JSON reports & README provenance:
-    # PL coeval (0.7924 -> 0.0608), PL lightcone (from tstar_ablation_report.json),
-    # BT10 lightcone (1.2988 -> 0.0278 held; 1.2005 -> 0.0124 truth),
-    # BT3 lightcone (from bt_kp3_ms2p0_report.json).
     pl_lc = ablation["lc_ard_global_fit"]
     bt3_fit = bt3_rep["bt3_fit"]
+    h_fits = h272["fits"]
+
+    # (label, before, after, 2-IC floor or None)
     rows_a = [
-        ("PL (10, 0.968) coeval [held]", 0.7924, 0.0608),
-        ("PL (10, 0.968) LC [held]", float(pl_lc["heldout_L2_p90_before"]), float(pl_lc["heldout_L2_p90_after"])),
-        ("BT (10, 2.5) LC [held]", 1.2988, 0.0278),
-        ("BT (10, 2.5) LC [truth]", 1.2005, 0.0124),
-        ("BT (3, 2.0) LC [held]", float(bt3_fit["heldout_16_L2_p90_before"]), float(bt3_fit["heldout_16_L2_p90_after"])),
-        ("BT (3, 2.0) LC [truth]", float(bt3_fit["truth_bt3_L2_p90_before"]), float(bt3_fit["truth_bt3_L2_p90_after"])),
+        ("PL (10, 0.968) coeval", 0.7924, 0.0608, None),
+        ("PL (10, 0.968) LC (96)", float(pl_lc["heldout_L2_p90_before"]), float(pl_lc["heldout_L2_p90_after"]), None),
+        ("BT (10, 2.5) LC (96)", 1.2988, 0.0278, None),
+        ("BT (3, 2.0) LC (96)", float(bt3_fit["heldout_16_L2_p90_before"]), float(bt3_fit["heldout_16_L2_p90_after"]), None),
+        ("PL (10, 0.968) HERA-272", float(h_fits["pl"]["heldout_16_L2_p90_before"]), float(h_fits["pl"]["heldout_16_L2_p90_after"]), float(h_fits["pl"]["heldout_16_2ic_floor_L2_p90"])),
+        ("BT (10, 2.5) HERA-272", float(h_fits["bt10"]["heldout_16_L2_p90_before"]), float(h_fits["bt10"]["heldout_16_L2_p90_after"]), float(h_fits["bt10"]["heldout_16_2ic_floor_L2_p90"])),
+        ("BT (3, 2.0) HERA-272", float(h_fits["bt3"]["heldout_16_L2_p90_before"]), float(h_fits["bt3"]["heldout_16_L2_p90_after"]), float(h_fits["bt3"]["heldout_16_2ic_floor_L2_p90"])),
     ]
 
-    fig = plt.figure(figsize=(DOUBLE_COL_MM * MM_TO_IN, 81.0 * MM_TO_IN))
+    fig = plt.figure(figsize=(DOUBLE_COL_MM * MM_TO_IN, 83.0 * MM_TO_IN))
     gs = gridspec.GridSpec(
         1,
         2,
         figure=fig,
         left=0.195,
         right=0.982,
-        top=0.795,
+        top=0.790,
         bottom=0.145,
         wspace=0.40,
     )
@@ -300,12 +308,15 @@ def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
     ax_b = fig.add_subplot(gs[0, 1])
 
     ax_a.axvline(0.10, color=TEAL_SLATE, ls=":", lw=1.05, zorder=1.5)
-    ax_a.axhspan(1.5, 5.5, color="#f4f6f8", lw=0, zorder=0.5)
-    ax_a.axhline(1.5, color="#cfd6dd", ls="-", lw=0.75, zorder=1.0)
+    ax_a.axhspan(3.5, 6.55, color="#f4f6f8", lw=0, zorder=0.5)
+    ax_a.axhline(3.5, color="#cfd6dd", ls="-", lw=0.75, zorder=1.0)
     y_a = np.arange(len(rows_a), dtype=float)
-    for y, (_, v_bef, v_aft) in zip(y_a, rows_a):
-        ax_a.plot([v_aft, v_bef], [y, y], color=SPINE, lw=1.05, zorder=2.5)
-        ax_a.plot(v_bef, y, marker="o", ms=4.4, mfc="white", mec=AMBER, mew=1.05, ls="none", zorder=3.8)
+    for y, (_, v_bef, v_aft, v_flr) in zip(y_a, rows_a):
+        lo = min(v_aft, v_flr) if v_flr is not None else v_aft
+        ax_a.plot([lo, v_bef], [y, y], color=SPINE, lw=1.05, zorder=2.5)
+        if v_flr is not None:
+            ax_a.plot(v_flr, y, marker="o", ms=3.8, mfc="white", mec=INK, mew=0.9, ls="none", zorder=3.5)
+        ax_a.plot(v_bef, y, marker="o", ms=4.3, mfc="white", mec=AMBER, mew=1.05, ls="none", zorder=3.8)
         ax_a.plot(v_aft, y, marker="D", ms=4.0, mfc=NAVY, mec="white", mew=0.5, ls="none", zorder=4.4)
 
     ax_a.set_xscale("log")
@@ -318,11 +329,11 @@ def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
     ax_a.invert_yaxis()
     ax_a.xaxis.set_major_locator(FixedLocator([0.01, 0.1, 1.0]))
     ax_a.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:g}"))
-    ax_a.set_xlabel(r"Normalized residual $L_2\ p_{90}$ (64 train / 16 held)", labelpad=3)
+    ax_a.set_xlabel(r"Held-out residual $L_2\ p_{90}$ (64 train / 16 held)", labelpad=3)
     panel_header(ax_a, "(a)", "Matern-5/2 ARD-GP local patches")
     format_box_axes(ax_a, top_ticks=True, right_ticks=True, minor_x=True, minor_y=False, tick_size=7.2)
 
-    # Panel (b): Standardized parameter recovery (q - truth)/halfwidth for the 3 Stretch+GMM chains
+    # Panel (b): Standardized parameter recovery (q - truth)/halfwidth for converged HERA-272 3-way 8D chains
     param_specs = [
         ("F_STAR10", r"$f_{\star,10}$"),
         ("ALPHA_STAR", r"$\alpha_\star$"),
@@ -333,10 +344,11 @@ def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
         ("L_X", r"$L_X$"),
         ("NU_X_THRESH", r"$E_0$"),
     ]
+    h_mods = h272["models"]
     chains = [
-        ("PL (10, 0.968)", kp10["pl_kp10_ms0p968_8seed"]["params"], NAVY, "D", -0.22),
-        ("BT (10, 2.5)", kp10["bt_kp10_ms2p5"]["params"], AMBER, "o", 0.0),
-        ("BT (3, 2.0)", bt3_rep["bt_kp3_ms2p0"]["params"], TEAL_SLATE, "s", 0.22),
+        ("PL (10, 0.968)", h_mods["pl"]["params"], NAVY, "D", -0.22),
+        ("BT (10, 2.5)", h_mods["bt10"]["params"], AMBER, "o", 0.0),
+        ("BT (3, 2.0)", h_mods["bt3"]["params"], TEAL_SLATE, "s", 0.22),
     ]
 
     ax_b.axvspan(-1.0, 1.0, color="#eef2f6", lw=0, zorder=0.4)
@@ -357,31 +369,31 @@ def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
             ax_b.plot(z50, yc, marker=mk, ms=3.5, mfc=col, mec="white", mew=0.45, ls="none", zorder=4.2)
 
     ax_b.set(
-        xlim=(-1.95, 2.85),
+        xlim=(-2.42, 2.72),
         ylim=(-0.55, len(param_specs) - 0.45),
-        xticks=[-1, 0, 1, 2],
+        xticks=[-2, -1, 0, 1, 2],
         yticks=y_b,
         yticklabels=[lbl for _, lbl in param_specs],
     )
     ax_b.invert_yaxis()
     ax_b.set_xlabel(r"Standardized offset $(q - \theta_{\mathrm{truth}})/\sigma_{68}$", labelpad=3)
-    panel_header(ax_b, "(b)", "3-way 8D Stretch+GMM chains (230.4k)")
+    panel_header(ax_b, "(b)", "HERA-272 3-way 8D (460.8k)")
     format_box_axes(ax_b, top_ticks=True, right_ticks=True, minor_x=False, minor_y=False, tick_size=7.2)
 
     fig.legend(
         handles=[
-            Line2D([], [], ls="none", marker="o", ms=4.3, mfc="white", mec=AMBER, mew=1.05, label="Frozen base (before ARD-GP)"),
-            Line2D([], [], ls="none", marker="D", ms=4.0, mfc=NAVY, mec="white", mew=0.55, label="After ARD-GP patch"),
-            Line2D([], [], color=TEAL_SLATE, ls=":", lw=1.1, label=r"Target floor ($0.10$)"),
-            Line2D([], [], ls="-", marker="D", ms=3.6, color=NAVY, label=r"PL $(10,0.968)$ ($\hat{R}=1.007$)"),
-            Line2D([], [], ls="-", marker="o", ms=3.6, color=AMBER, label=r"BT $(10,2.5)$ ($\hat{R}=1.011$)"),
-            Line2D([], [], ls="-", marker="s", ms=3.5, color=TEAL_SLATE, label=r"BT $(3,2.0)$ ($\hat{R}=1.005$)"),
+            Line2D([], [], ls="none", marker="o", ms=4.2, mfc="white", mec=AMBER, mew=1.05, label="Frozen base (pre-patch)"),
+            Line2D([], [], ls="none", marker="D", ms=3.9, mfc=NAVY, mec="white", mew=0.55, label="After ARD-GP patch"),
+            Line2D([], [], ls="none", marker="o", ms=3.8, mfc="white", mec=INK, mew=0.9, label="2-IC floor (HERA-272)"),
+            Line2D([], [], ls="-", marker="D", ms=3.5, color=NAVY, label=r"PL HERA-272 ($\hat{R}=1.004$)"),
+            Line2D([], [], ls="-", marker="o", ms=3.5, color=AMBER, label=r"BT10 HERA-272 ($\hat{R}=1.004$)"),
+            Line2D([], [], ls="-", marker="s", ms=3.4, color=TEAL_SLATE, label=r"BT3 HERA-272 ($\hat{R}=1.003$)"),
         ],
         loc="upper center",
         bbox_to_anchor=(0.54, 0.992),
         ncol=3,
-        fontsize=7.0,
-        columnspacing=1.05,
+        fontsize=6.9,
+        columnspacing=1.0,
         handletextpad=0.35,
         labelspacing=0.22,
     )
@@ -394,6 +406,133 @@ def draw_fig8_ard_gp_and_threeway_gmm() -> dict[str, str]:
     )
 
 
+def draw_fig9_mf10d_hera272_joint() -> dict[str, str]:
+    """Fig. 9 (168 mm): 10D multi-fidelity HERA-272 audit & joint (k_p, m_s) posterior contours."""
+    bench = json.loads(MF10D_BENCH_JSON.read_text())
+    audit = json.loads(MF10D_AUDIT_JSON.read_text())
+    sc = bench["scores"]
+    b_base = sc["baseline_psx8"]
+    b_ft = sc["psx_8seed_ft"]
+    b_gp = sc["psx_8seed_ft_plus_zm_gp"]
+    ic_flr = float(bench["ic_floor_unseen_viable_p90"])
+
+    # (label, base_or_None, ft_or_audit, gp_or_None, floor_or_None)
+    rows_a = [
+        ("Unseen: viable phys", float(b_base["teA_viable_phys_L2_p90"]), float(b_ft["teA_viable_phys_L2_p90"]), float(b_gp["teA_viable_phys_L2_p90"]), ic_flr),
+        ("Unseen: all global", float(b_base["teA_global_L2_p90"]), float(b_ft["teA_global_L2_p90"]), float(b_gp["teA_global_L2_p90"]), None),
+        ("Anchor: PL (10, 0.968)", float(b_base["teB_pl_L2_p90"]), float(b_ft["teB_pl_L2_p90"]), float(b_gp["teB_pl_L2_p90"]), None),
+        ("Anchor: BT (10, 2.5)", float(b_base["teB_bt10_L2_p90"]), float(b_ft["teB_bt10_L2_p90"]), float(b_gp["teB_bt10_L2_p90"]), None),
+        ("Anchor: BT (3, 2.0)", float(b_base["teB_bt3_L2_p90"]), float(b_ft["teB_bt3_L2_p90"]), float(b_gp["teB_bt3_L2_p90"]), None),
+        ("Audit: all 16 draws", None, float(audit["all_16"]["L2_p90"]), None, None),
+        ("Audit: PL 10D (8)", None, float(audit["pl_10d_8"]["L2_p90"]), None, None),
+        ("Audit: BT3 10D (8)", None, float(audit["bt3_10d_8"]["L2_p90"]), None, None),
+    ]
+
+    fig = plt.figure(figsize=(DOUBLE_COL_MM * MM_TO_IN, 84.0 * MM_TO_IN))
+    gs = gridspec.GridSpec(
+        1,
+        2,
+        figure=fig,
+        left=0.195,
+        right=0.982,
+        top=0.790,
+        bottom=0.145,
+        wspace=0.38,
+    )
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+
+    ax_a.axvline(0.20, color=TEAL_SLATE, ls=":", lw=1.05, zorder=1.5)
+    ax_a.axhspan(4.5, 7.55, color="#f4f6f8", lw=0, zorder=0.5)
+    ax_a.axhline(4.5, color="#cfd6dd", ls="-", lw=0.75, zorder=1.0)
+    y_a = np.arange(len(rows_a), dtype=float)
+    for y, (_, v_base, v_ft, v_gp, v_flr) in zip(y_a, rows_a):
+        pts = [v for v in (v_base, v_ft, v_gp, v_flr) if v is not None]
+        if len(pts) >= 2:
+            ax_a.plot([min(pts), max(pts)], [y, y], color=SPINE, lw=1.05, zorder=2.5)
+        if v_flr is not None:
+            ax_a.plot(v_flr, y, marker="o", ms=3.9, mfc="white", mec=INK, mew=0.95, ls="none", zorder=3.5)
+        if v_base is not None:
+            ax_a.plot(v_base, y, marker="o", ms=4.3, mfc="white", mec=AMBER, mew=1.05, ls="none", zorder=3.8)
+        if v_gp is not None:
+            ax_a.plot(v_gp, y, marker="^", ms=4.1, mfc="white", mec=SLATE, mew=0.95, ls="none", zorder=4.1)
+        ax_a.plot(v_ft, y, marker="D", ms=4.1, mfc=NAVY, mec="white", mew=0.5, ls="none", zorder=4.6)
+
+    ax_a.set_xscale("log")
+    ax_a.set(
+        xlim=(0.035, 1.35),
+        ylim=(-0.55, len(rows_a) - 0.45),
+        yticks=y_a,
+        yticklabels=[r[0] for r in rows_a],
+    )
+    ax_a.invert_yaxis()
+    ax_a.xaxis.set_major_locator(FixedLocator([0.05, 0.1, 0.2, 0.5, 1.0]))
+    ax_a.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:g}"))
+    ax_a.set_xlabel(r"Normalized HERA-272 $L_2\ p_{90}$ residual", labelpad=3)
+    panel_header(ax_a, "(a)", "10D psx_8seed_ft & native audit")
+    format_box_axes(ax_a, top_ticks=True, right_ticks=True, minor_x=True, minor_y=False, tick_size=7.2)
+
+    # Panel (b): 10D Joint (k_p, m_s) HERA-272 posterior contours
+    for path, col, fill68, fill95, truth_kp, truth_ms, ls95 in [
+        (PL_10D_CHAIN, NAVY, BAND_68, BAND_95, 10.0, 0.968, "--"),
+        (BT3_10D_CHAIN, AMBER, "#e8b48a", "#f7e3d2", 3.0, 2.0, "--"),
+    ]:
+        ch = np.load(path)
+        burn_idx = int(ch["burnin"]) // int(ch["thin"])
+        samples = ch["chain"][burn_idx:].reshape(-1, 10)
+        lkp = np.log10(samples[:, 8])
+        ms = samples[:, 9]
+        xc, yc, dens, lvls = hpd_levels_2d(
+            lkp, ms, bounds_x=(0.0, np.log10(30.0)), bounds_y=(0.5, 4.0), bins=40, sigma=1.15
+        )
+        kp_grid = 10.0 ** xc
+        top_lvl = float(np.max(dens)) * 1.05 + 1e-12
+        ax_b.contourf(kp_grid, yc, dens, levels=[lvls[0], lvls[1], top_lvl], colors=[fill95, fill68], alpha=0.55, zorder=1.8)
+        ax_b.contour(kp_grid, yc, dens, levels=[lvls[0]], colors=[col], linewidths=1.0, linestyles=[ls95], zorder=2.6)
+        ax_b.contour(kp_grid, yc, dens, levels=[lvls[1]], colors=[col], linewidths=1.35, linestyles=["-"], zorder=2.8)
+        ax_b.plot(truth_kp, truth_ms, marker="*", ms=6.8, mfc=col, mec="white", mew=0.45, ls="none", zorder=4.8)
+
+    ax_b.axhline(0.968, color=SLATE, ls=":", lw=1.05, zorder=1.4)
+    ax_b.set_xscale("log")
+    ax_b.set(
+        xlim=(1.0, 30.0),
+        ylim=(0.5, 4.0),
+        xticks=[1, 3, 10, 30],
+        yticks=[0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0],
+    )
+    ax_b.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{int(x)}"))
+    ax_b.set_xlabel(r"Break wavenumber $k_p\ (h\,\mathrm{Mpc}^{-1})$", labelpad=3)
+    ax_b.set_ylabel(r"Small-scale slope $m_s$", labelpad=3)
+    panel_header(ax_b, "(b)", r"10D joint $(k_p, m_s)$ posteriors")
+    format_box_axes(ax_b, top_ticks=True, right_ticks=True, minor_x=True, minor_y=False, tick_size=7.2)
+
+    fig.legend(
+        handles=[
+            Line2D([], [], ls="none", marker="o", ms=4.1, mfc="white", mec=AMBER, mew=1.05, label="Frozen PSX base"),
+            Line2D([], [], ls="none", marker="^", ms=4.0, mfc="white", mec=SLATE, mew=0.95, label="FT + 10D GP"),
+            Line2D([], [], ls="none", marker="D", ms=4.0, mfc=NAVY, mec="white", mew=0.55, label="psx_8seed_ft"),
+            Line2D([], [], ls="none", marker="o", ms=3.9, mfc="white", mec=INK, mew=0.95, label="2-IC floor"),
+            Line2D([], [], ls="-", lw=1.35, marker="*", ms=5.5, color=NAVY, label=r"PL 10D ($\hat{R}=1.006$)"),
+            Line2D([], [], ls="-", lw=1.35, marker="*", ms=5.5, color=AMBER, label=r"BT3 10D ($\hat{R}=1.002$)"),
+            Line2D([], [], ls=":", lw=1.05, color=SLATE, label=r"PL $m_s=0.968$"),
+        ],
+        loc="upper center",
+        bbox_to_anchor=(0.54, 0.992),
+        ncol=4,
+        fontsize=7.3,
+        columnspacing=0.95,
+        handletextpad=0.35,
+        labelspacing=0.22,
+    )
+
+    return export_prd_figure(
+        fig,
+        OUT_DIR,
+        "fig9_mf10d_hera272_joint",
+        alignment_kwargs={"axes": [ax_a, ax_b]},
+    )
+
+
 def main() -> None:
     apply_prd_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -401,6 +540,7 @@ def main() -> None:
         "fig6_psx_independent_audit": draw_fig6_psx_independent_audit(),
         "fig7_tstar_local_correction": draw_fig7_tstar_local_correction(),
         "fig8_ard_gp_and_threeway_gmm": draw_fig8_ard_gp_and_threeway_gmm(),
+        "fig9_mf10d_hera272_joint": draw_fig9_mf10d_hera272_joint(),
     }
     print(json.dumps(res, indent=2))
 

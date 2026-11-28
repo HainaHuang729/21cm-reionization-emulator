@@ -11,6 +11,7 @@
 | `fig5_ps_estimator_and_fullbox.pdf` | PASS | 0 | 0 | 20 | 5.46 | PASS | **PASS** |
 | `fig6_psx_independent_audit.pdf` | PASS | 0 | 0 | 25 | 5.04 | PASS | **PASS** |
 | `fig7_tstar_local_correction.pdf` | PASS | 0 | 0 | 23 | 5.04 | PASS | **PASS** |
-| `fig8_ard_gp_and_threeway_gmm.pdf` | PASS | 0 | 0 | 21 | 5.04 | PASS | **PASS** |
+| `fig8_ard_gp_and_threeway_gmm.pdf` | PASS | 0 | 0 | 23 | 5.04 | PASS | **PASS** |
+| `fig9_mf10d_hera272_joint.pdf` | PASS | 0 | 0 | 25 | 5.11 | PASS | **PASS** |
 
 **QA_OVERALL_PASS**: `True`

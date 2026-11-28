@@ -15,5 +15,6 @@ This zip archive builds out-of-the-box as an independent APS / *Physical Review 
   - `fig6_psx_independent_audit.pdf`
   - `fig7_tstar_local_correction.pdf`
   - `fig8_ard_gp_and_threeway_gmm.pdf`
+  - `fig9_mf10d_hera272_joint.pdf`
 - **Provenance & QA**: `figure_manifest.json` (`qa_overall_pass = true`)
 - **Overleaf compiler**: `pdfLaTeX` (TeX Live 2023+ with `revtex4-2`)

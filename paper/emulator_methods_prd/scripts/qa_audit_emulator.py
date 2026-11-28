@@ -21,7 +21,8 @@ FIG_SPECS = [
     ("fig5_ps_estimator_and_fullbox", 5, "Subbox-vs-fullbox low-k estimator ratio bias and full-box 32x32 validation baseline spectra"),
     ("fig6_psx_independent_audit", 6, "PSX-emu v1.0 split-contamination vs 300-pt zero-overlap independent PS+xHI+tau audit and 2-IC noise floor"),
     ("fig7_tstar_local_correction", 7, "Localized RBF residual patch L2/L3 reductions across Stages 1-3 and t_STAR posterior recovery vs four-way PL diagnostics"),
-    ("fig8_ard_gp_and_threeway_gmm", 8, "Matern-5/2 ARD-GP lightcone/coeval patch residual reductions and three-way 8D Stretch+GMM posterior parameter recovery"),
+    ("fig8_ard_gp_and_threeway_gmm", 8, "Legacy 96-bin & HERA-272 Matern-5/2 ARD-GP lightcone/coeval patch residual reductions and strictly converged HERA-272 three-way 8D posterior parameter recovery"),
+    ("fig9_mf10d_hera272_joint", 9, "10D multi-fidelity HERA-272 surrogate benchmark, 16-draw native closed-loop audit, and 10D joint (k_p, m_s) posterior contours"),
 ]
 
 
