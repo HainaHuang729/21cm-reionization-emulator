@@ -1,3 +1,11 @@
+> **Repository Merged & Archived (2026-12-02)**  
+> This repository has been merged into **[`HainaHuang729/early-galaxies-reionization-bt`](https://github.com/HainaHuang729/early-galaxies-reionization-bt)**:
+> - The 10D emulator source code, frozen contracts, configs, and tests (`src/`, `contracts/`, `configs/`, `tests/`, `docs/`) now live under [`emulator/`](https://github.com/HainaHuang729/early-galaxies-reionization-bt/tree/main/emulator).
+> - The unified 13-page *Physical Review D* manuscript and audited figures live under [`paper/`](https://github.com/HainaHuang729/early-galaxies-reionization-bt/tree/main/paper).
+> - This legacy repository is archived read-only for provenance and historical commit links.
+
+---
+
 > **Track Separation (Updated 2026-11-28)**:
 > - **Track B · Standalone Emulator Methods & 21-cm Inference Manuscript (PRD: *Emulating Cosmic Reionization Histories and 21-cm Power Spectra for Nonstandard Small-Scale Matter Power*)** is maintained in [`paper/emulator_methods_prd/`](paper/emulator_methods_prd/emulator_methods.pdf) ([TeX](paper/emulator_methods_prd/emulator_methods.tex) · [QA Report](paper/emulator_methods_prd/qa/QA_REPORT.md), 17-page, 9-figure APS/PRD release covering the 10D history emulator, `PSX-emu v1.0` 300-point zero-overlap audit, Plan A RBF & ARD-GP lightcone patches, strictly converged HERA-272 3-way 8D chains, CMB+Ly$\alpha$ heating ablation Fisher verification, and 10D multi-fidelity joint $(k_p, m_s)$ inference with 16-draw native `21cmFAST` closed-loop auditing).
 > - **Track A · Physics Manuscript (PRD)** is maintained separately in [`HainaHuang729/early-galaxies-reionization-bt`](https://github.com/HainaHuang729/early-galaxies-reionization-bt) (Overleaf `65bb0b5b88b6a217ce396530`).
